@@ -1,0 +1,93 @@
+"""Public evaluation interface for fraud detection."""
+
+from fraud_detection.evaluation.artifacts import (
+    ARTIFACT_SCHEMA_VERSION,
+    calculate_dataset_fingerprint,
+    load_experiment,
+    load_experiment_metadata,
+    save_experiment,
+    verify_experiment_artifacts,
+    verify_experiment_dataset,
+)
+from fraud_detection.evaluation.cross_validation import (
+    CrossValidationResult,
+    evaluate_cross_validation,
+)
+from fraud_detection.evaluation.metrics import (
+    DEFAULT_THRESHOLD,
+    FRAUD_CLASS,
+    METRIC_NAMES,
+    NORMAL_CLASS,
+    PRIMARY_METRIC,
+    calculate_confusion_matrix,
+    calculate_metrics,
+    evaluate_at_threshold,
+    get_scoring,
+    predict_from_probabilities,
+)
+from fraud_detection.evaluation.oof import (
+    extract_fraud_probabilities,
+    generate_oof_predictions,
+    validate_oof_predictions,
+)
+from fraud_detection.evaluation.results import (
+    METRIC_DISPLAY_NAMES,
+    compare_against_benchmark,
+    compare_cv_and_oof,
+    compare_models,
+    summarize_computational_efficiency,
+    summarize_fold_results,
+    summarize_model,
+    summarize_model_stability,
+    summarize_oof_metrics,
+)
+from fraud_detection.evaluation.validation import (
+    DEFAULT_N_SPLITS,
+    DEFAULT_RANDOM_STATE,
+    CVSplit,
+    create_cv,
+    create_cv_splits,
+    summarize_cv_splits,
+    validate_cv_splits,
+)
+
+__all__ = [
+    "ARTIFACT_SCHEMA_VERSION",
+    "DEFAULT_N_SPLITS",
+    "DEFAULT_RANDOM_STATE",
+    "DEFAULT_THRESHOLD",
+    "FRAUD_CLASS",
+    "METRIC_DISPLAY_NAMES",
+    "METRIC_NAMES",
+    "NORMAL_CLASS",
+    "PRIMARY_METRIC",
+    "CVSplit",
+    "CrossValidationResult",
+    "calculate_confusion_matrix",
+    "calculate_dataset_fingerprint",
+    "calculate_metrics",
+    "compare_against_benchmark",
+    "compare_cv_and_oof",
+    "compare_models",
+    "create_cv",
+    "create_cv_splits",
+    "evaluate_at_threshold",
+    "evaluate_cross_validation",
+    "extract_fraud_probabilities",
+    "generate_oof_predictions",
+    "get_scoring",
+    "load_experiment",
+    "load_experiment_metadata",
+    "predict_from_probabilities",
+    "save_experiment",
+    "summarize_computational_efficiency",
+    "summarize_cv_splits",
+    "summarize_fold_results",
+    "summarize_model",
+    "summarize_model_stability",
+    "summarize_oof_metrics",
+    "validate_cv_splits",
+    "validate_oof_predictions",
+    "verify_experiment_artifacts",
+    "verify_experiment_dataset",
+]
