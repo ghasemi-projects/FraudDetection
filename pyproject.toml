@@ -15,6 +15,7 @@ dependencies = [
     "pandas==3.1.2",
     "scikit-learn==1.10.0",
     "joblib==1.6.0",
+    "imbalanced-learn==0.14.2",
 ]
 
 [project.optional-dependencies]
