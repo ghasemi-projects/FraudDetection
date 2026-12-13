@@ -21,3 +21,9 @@ __pycache__/
 # Operating system
 .DS_Store
 Thumbs.db
+
+
+# Build and packaging
+*.egg-info/
+build/
+dist/
