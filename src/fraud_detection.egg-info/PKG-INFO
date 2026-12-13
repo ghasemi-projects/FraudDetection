@@ -1,0 +1,34 @@
+Metadata-Version: 2.4
+Name: fraud-detection
+Version: 0.1.0
+Summary: A machine learning and deep learning system for detecting fraudulent financial transactions.
+Requires-Python: >=3.12
+Description-Content-Type: text/markdown
+
+
+# Fraud Detection System
+
+A machine learning and deep learning project for detecting fraudulent financial transactions.
+
+## Project Overview
+
+This project aims to build a fraud detection system using machine learning and deep learning techniques.
+
+## Technologies
+
+- Python
+- Object-Oriented Programming (OOP)
+- NumPy
+- Pandas
+- Matplotlib
+- Scikit-learn
+- PyTorch
+- SQL
+- SQLite
+- FastAPI
+- Pytest
+- Git and GitHub
+
+## Project Status
+
+In Development
