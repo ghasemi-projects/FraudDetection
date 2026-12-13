@@ -34,3 +34,12 @@ data/raw/*
 
 # Processed data
 data/processed/
+
+# Test coverage artifacts
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Ruff cache
+.ruff_cache/
