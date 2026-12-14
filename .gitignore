@@ -45,7 +45,14 @@ coverage.xml
 .ruff_cache/
 
 # Generated experiment artifacts
-/artifacts/
+# Experiment artifacts
+artifacts/*
+
+# Production model artifacts
+!artifacts/production/
+artifacts/production/*
+!artifacts/production/model.joblib
+!artifacts/production/metadata.json
 
 # MLflow tracking artifacts
 mlruns/

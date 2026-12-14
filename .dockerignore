@@ -1,0 +1,53 @@
+# Git
+.git/
+.github/
+.gitignore
+
+# Python environments
+.venv/
+venv/
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# Development tools
+.vscode/
+.idea/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Notebooks and tests
+notebooks/
+.ipynb_checkpoints/
+tests/
+
+# Datasets
+data/
+
+# Experiment artifacts
+artifacts/*
+!artifacts/production/
+artifacts/production/*
+!artifacts/production/model.joblib
+!artifacts/production/metadata.json
+
+# MLflow
+mlruns/
+mlartifacts/
+
+# Build outputs
+build/
+dist/
+
+# Environment variables and logs
+.env
+.env.*
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
