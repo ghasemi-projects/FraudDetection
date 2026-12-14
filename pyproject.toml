@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "fraud-detection"
 version = "0.1.0"
-description = "A machine learning and deep learning system for detecting fraudulent financial transactions."
+description = "A machine learning system for detecting fraudulent financial transactions."
 readme = "README.md"
 requires-python = ">=3.12"
 
@@ -18,7 +18,7 @@ dependencies = [
     "imbalanced-learn==0.14.2",
     "xgboost==3.4.1",
     "lightgbm==4.7.0",
-    "torch==2.15.0",
+    
 ]
 
 [project.optional-dependencies]

@@ -1,11 +1,11 @@
 
 # Fraud Detection System
 
-A machine learning and deep learning project for detecting fraudulent financial transactions.
+A machine learning project for detecting fraudulent financial transactions.
 
 ## Project Overview
 
-This project aims to build a fraud detection system using machine learning and deep learning techniques.
+This project aims to build an end-to-end fraud detection system using machine learning techniques.
 
 ## Technologies
 
@@ -15,7 +15,6 @@ This project aims to build a fraud detection system using machine learning and d
 - Pandas
 - Matplotlib
 - Scikit-learn
-- PyTorch
 - SQL
 - SQLite
 - FastAPI
