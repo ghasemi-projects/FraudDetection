@@ -1,12 +1,14 @@
 # FraudDetection
 
+[![Fraud Detection CI](https://github.com/ghasemi-projects/FraudDetection/actions/workflows/ci.yml/badge.svg)](https://github.com/ghasemi-projects/FraudDetection/actions/workflows/ci.yml)
+
 An end-to-end machine learning system for detecting fraudulent credit card transactions, featuring reproducible experimentation, imbalanced classification, model explainability, REST API serving, containerization, automated testing, and operational monitoring.
 
 ## 1. Project Overview
 
 FraudDetection addresses highly imbalanced binary classification using classical machine learning techniques and a modular Python architecture.
 
-The project covers the complete machine learning workflow, from exploratory data analysis and model development to production-oriented inference and API serving.
+The project covers the machine learning lifecycle, from exploratory data analysis and model development to production-oriented inference, API serving, and container validation.
 
 ### Key Features
 
@@ -24,8 +26,8 @@ The project covers the complete machine learning workflow, from exploratory data
 - Model serialization and metadata management
 - REST API using FastAPI
 - Docker containerization
-- Automated testing and code quality checks
-- GitHub Actions CI configuration
+- 266 automated tests
+- Continuous integration using GitHub Actions
 - Thread-safe operational monitoring
 
 ## 2. Dataset
@@ -42,6 +44,7 @@ The project uses the [Credit Card Fraud Detection Dataset](https://www.kaggle.co
 | Missing values | 0 |
 | Duplicate rows removed | 1,081 |
 | Cleaned dataset size | 283,726 |
+| Cleaned fraudulent transactions | 473 |
 
 The dataset contains anonymized PCA-transformed features, transaction amounts, elapsed time, and binary class labels.
 
@@ -49,12 +52,17 @@ The dataset contains anonymized PCA-transformed features, transaction amounts, e
 
 The dataset was deduplicated before splitting to prevent exact duplicate overlap between training and test sets.
 
-- Training set: 226,980 transactions
-- Held-out test set: 56,746 transactions
-- Validation strategy: 5-fold stratified cross-validation
-- Random seed: 42
-- Primary evaluation metric: Average Precision
-- Threshold optimization metric: F2-score
+| Configuration | Value |
+|---|---|
+| Training samples | 226,980 |
+| Test samples | 56,746 |
+| Training fraud samples | 378 |
+| Test fraud samples | 95 |
+| Train-test split | 80/20 |
+| Validation strategy | 5-fold stratified cross-validation |
+| Random seed | 42 |
+| Primary evaluation metric | Average Precision |
+| Threshold optimization metric | F2-score |
 
 Model selection, hyperparameter optimization, feature evaluation, and threshold selection were performed using training data and cross-validation predictions.
 
@@ -70,18 +78,23 @@ The held-out test set was reserved for final evaluation and subsequent error ana
 | Decision Tree | 0.769853 |
 | Random Forest | 0.829231 |
 | LightGBM | 0.853389 |
-| XGBoost | 0.855709 |
+| **XGBoost** | **0.855709** |
 | XGBoost + LightGBM Ensemble | 0.855897 |
 
 XGBoost was selected as the final model because of its strong predictive performance and lower deployment complexity compared with the ensemble.
 
 Feature ablation experiments supported retaining the original 30 input features for the final XGBoost model.
 
+Hyperparameter optimization was performed using Optuna. The original XGBoost configuration was retained because the alternative configurations did not provide sufficient improvement.
+
 ## 5. Final Model Performance
 
-**Selected model:** XGBoost
-
-**Decision threshold:** 0.317119
+- Selected model: XGBoost
+- Model version: 1.0.0
+- Input features: 30
+- Decision threshold: 0.317119
+- Threshold selection: F2-score optimization using out-of-fold predictions
+- Probability recalibration: Not applied
 
 ### Held-Out Test Results
 
@@ -121,6 +134,8 @@ The explainability workflow includes:
 - False-negative analysis
 
 Among the most influential features were V14, V4, V12, and V10.
+
+The explainability and error analysis results were not used to retune the final model.
 
 ## 7. Project Architecture
 
@@ -166,6 +181,30 @@ FraudDetection/
 | `tracking` | MLflow experiment tracking |
 | `api` | REST API and request validation |
 | `monitoring` | Operational metrics collection |
+
+### Machine Learning Workflow
+
+```mermaid
+flowchart TD
+    A[Raw Dataset] --> B[Data Cleaning and EDA]
+    B --> C[Train-Test Split]
+    C --> D[Training Data]
+    C --> E[Held-Out Test Data]
+    D --> F[Feature and Imbalance Experiments]
+    F --> G[Model Training and Cross-Validation]
+    G --> H[Hyperparameter Optimization]
+    H --> I[Model Selection]
+    I --> J[Threshold Optimization]
+    J --> K[Final Model Training]
+    K --> L[Final Evaluation]
+    E --> L
+    L --> M[SHAP and Error Analysis]
+    L --> N[MLflow Tracking]
+    L --> O[Model Serialization]
+    O --> P[FastAPI]
+    P --> Q[Docker Container]
+    P --> R[Operational Monitoring]
+```
 
 ## 8. Technology Stack
 
@@ -217,6 +256,12 @@ python -m pip install --upgrade pip
 python -m pip install -e ".[dev,analysis]"
 ```
 
+For API inference without development and analysis dependencies:
+
+```bash
+python -m pip install -e .
+```
+
 ## 10. Run the API
 
 The repository includes the trained model and its metadata. Downloading the original dataset is not required for API inference.
@@ -245,6 +290,8 @@ Interactive API documentation:
 
 ### Prediction Example
 
+The following example requires HTTPX, which is included in the development dependencies.
+
 ```python
 import httpx
 
@@ -268,6 +315,26 @@ print(response.json())
 
 The API returns a fraud probability score, predicted class, fraud indicator, and classification threshold.
 
+### Batch Prediction
+
+```python
+response = httpx.post(
+    "http://127.0.0.1:8000/predict/batch",
+    json={
+        "transactions": [
+            transaction,
+            transaction.copy(),
+        ]
+    },
+    timeout=10.0,
+)
+
+response.raise_for_status()
+print(response.json())
+```
+
+The API supports batch requests containing up to 1,000 transactions.
+
 ## 11. Docker
 
 Build the Docker image:
@@ -282,7 +349,15 @@ Run the container:
 docker run --rm -p 127.0.0.1:8000:8000 fraud-detection
 ```
 
-The Docker configuration includes a non-root application user and an API health check.
+The Docker configuration includes:
+
+- Python 3.12 slim base image
+- Non-root application user
+- Production model and metadata
+- FastAPI application
+- API health check
+
+Docker image building, container startup, and API smoke tests have been successfully validated through GitHub Actions.
 
 ## 12. Experiment Tracking
 
@@ -332,6 +407,8 @@ GET /monitoring/metrics
 
 Monitoring is process-local and resets when the application restarts.
 
+The predicted fraud rate represents model predictions rather than the verified fraud rate of incoming transactions.
+
 ## 14. Automated Testing
 
 The project includes 266 automated tests covering:
@@ -365,16 +442,23 @@ Generate a coverage report:
 python -m pytest --cov=fraud_detection --cov-report=term-missing
 ```
 
-### Local Validation Results
+### Validation Results
 
-- Automated tests: 266 passed
-- Failed tests: 0
-- Ruff: All checks passed
-- One dependency deprecation warning remains
+| Check | Result |
+|---|---|
+| Local automated tests | 266 passed |
+| Failed local tests | 0 |
+| Ruff linting | Passed |
+| GitHub Actions | Passed |
+| Docker build | Passed |
+| Container startup | Passed |
+| Container API smoke tests | Passed |
+
+One dependency deprecation warning remains in the local test environment.
 
 ## 15. Continuous Integration
 
-The GitHub Actions workflow is configured to automate:
+The GitHub Actions workflow automates:
 
 - Python environment setup
 - Dependency installation
@@ -383,9 +467,25 @@ The GitHub Actions workflow is configured to automate:
 - Automated testing
 - Docker image building
 - Container startup
-- API health and prediction smoke tests
+- API health checks
+- Prediction smoke tests
 
-Remote CI and Docker execution remain to be verified.
+### CI Workflow
+
+```mermaid
+flowchart LR
+    A[Git Push or Pull Request] --> B[Install Dependencies]
+    B --> C[Ruff]
+    C --> D[Pytest]
+    D --> E[Docker Build]
+    E --> F[Container Startup]
+    F --> G[API Health Check]
+    G --> H[Prediction Smoke Test]
+```
+
+Both the Code Quality and Tests job and the Docker Build and API Test job have completed successfully.
+
+[View GitHub Actions](https://github.com/ghasemi-projects/FraudDetection/actions)
 
 ## 16. Reproducing the Experiments
 
@@ -415,6 +515,12 @@ Run the notebooks in the following order:
 | `12_final_evaluation.ipynb` | Held-out test evaluation |
 | `13_model_explainability.ipynb` | SHAP and error analysis |
 
+After reproducing the final evaluation, export the trained model and metadata:
+
+```bash
+python -m fraud_detection.pipeline.serialization
+```
+
 ## 17. Limitations
 
 - The dataset represents a limited transaction collection period.
@@ -424,10 +530,11 @@ Run the notebooks in the following order:
 - Model probability scores are not explicitly recalibrated.
 - Operational monitoring does not provide data drift or model performance monitoring.
 - The API is intended for demonstration and does not include production authentication.
+- The application has not been deployed to a public production server.
 - Serialized Joblib artifacts should only be loaded from trusted sources.
 
 ## 18. Author
 
 GitHub: [ghasemi-projects](https://github.com/ghasemi-projects)
 
-This project demonstrates practical machine learning, software engineering, experiment management, API development, and MLOps fundamentals.
+This project demonstrates practical machine learning, software engineering, experiment management, model serving, containerization, automated testing, and MLOps fundamentals.
