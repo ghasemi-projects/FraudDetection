@@ -46,3 +46,7 @@ coverage.xml
 
 # Generated experiment artifacts
 /artifacts/
+
+# MLflow tracking artifacts
+mlruns/
+mlartifacts/
