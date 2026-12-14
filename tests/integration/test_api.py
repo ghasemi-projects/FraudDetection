@@ -271,3 +271,67 @@ def test_openapi_documentation(client):
     assert "/model/info" in paths
     assert "/predict" in paths
     assert "/predict/batch" in paths
+    assert "/monitoring/metrics" in paths
+
+
+def test_monitoring_metrics(client, transaction):
+    """Verify monitoring metrics after API requests."""
+    response = client.get("/monitoring/metrics")
+
+    assert response.status_code == 200
+
+    before = response.json()
+
+    single_response = client.post(
+        "/predict",
+        json=transaction,
+    )
+
+    assert single_response.status_code == 200
+
+    batch_response = client.post(
+        "/predict/batch",
+        json={"transactions": [transaction, transaction]},
+    )
+
+    assert batch_response.status_code == 200
+
+    invalid_response = client.post(
+        "/predict",
+        json={},
+    )
+
+    assert invalid_response.status_code == 422
+
+    response = client.get("/monitoring/metrics")
+
+    assert response.status_code == 200
+
+    after = response.json()
+
+    assert after["total_requests"] == (
+        before["total_requests"] + 4
+    )
+
+    assert after["successful_requests"] == (
+        before["successful_requests"] + 3
+    )
+
+    assert after["failed_requests"] == (
+        before["failed_requests"] + 1
+    )
+
+    assert after["total_predictions"] == (
+        before["total_predictions"] + 3
+    )
+
+    assert after["total_predictions"] == (
+        after["fraud_predictions"]
+        + after["normal_predictions"]
+    )
+
+    assert 0.0 <= after["predicted_fraud_rate"] <= 1.0
+    assert 0.0 <= after["success_rate"] <= 1.0
+    assert after["average_latency_ms"] >= 0.0
+    assert after["max_latency_ms"] >= after["average_latency_ms"]
+    assert after["uptime_seconds"] >= 0.0
